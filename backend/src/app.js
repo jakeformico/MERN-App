@@ -3,6 +3,7 @@ import cors from 'cors'
 import bodyParser from 'body-parser'
 
 import { postsRoutes } from './routes/posts.js'
+// import { usersRoutes } from './routes/users.js'
 
 //This contains everything needed to setup our express app
 
@@ -11,6 +12,7 @@ app.use(cors())
 app.use(bodyParser.json())
 
 postsRoutes(app)
+// usersRoutes(app)
 
 app.get('/', (req, res) => {
   res.send('Hello from Express!')
