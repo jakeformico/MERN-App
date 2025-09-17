@@ -1,37 +1,34 @@
+import bcrypt from 'bcrypt'
+import jwt from 'jsonwebtoken'
 import { User } from '../db/models/user.js'
 
-export async function createUser({ fname, lname, email, password }) {
-  const user = new User({ fname, lname, email, password })
+export async function createUser({ username, password }) {
+  const hashedPassword = await bcrypt.hash(password, 10) //Using 10 salt rounds (hashing 10 times)
+  const user = new User({ username, password: hashedPassword })
   return await user.save()
 }
 
-async function listUsers(
-  query = {},
-  { sortBy = 'createdAt', sortOrder = 'descending' } = {},
-) {
-  return await User.find(query).sort({ [sortBy]: sortOrder })
+export async function loginUser({ username, password }) {
+  const user = await User.findOne({ username })
+  if (!user) {
+    throw new Error('invalid username!')
+  }
+  const isPasswordCorrect = await bcrypt.compare(password, user.password)
+  if (!isPasswordCorrect) {
+    throw new Error('invalid password!')
+  }
+  const token = jwt.sign({ sub: user._id }, process.env.JWT_SECRET, {
+    expiresIn: '24h',
+  })
+  return token
 }
 
-export async function listAllUsers(options) {
-  return await listUsers({}, options)
-}
-
-export async function listUsersByLName(lname, options) {
-  return await listUsers({ lname }, options)
-}
-
-export async function getUserById(userId) {
-  return await User.findById(userId)
-}
-
-export async function updateUser(userId, { fname, lname, email, password }) {
-  return await User.findOneAndUpdate(
-    { _id: userId },
-    { $set: { fname, lname, email, password } },
-    { new: true },
-  )
-}
-
-export async function deleteUser(userId) {
-  return await User.deleteOne({ _id: userId })
+export async function getUserInfoById(userId) {
+  try {
+    const user = await User.findById(userId)
+    if (!user) return { username: userId }
+    return { username: user.username }
+  } catch (err) {
+    return { username: userId }
+  }
 }
