@@ -2,6 +2,7 @@ version: '3.9'
 services:
   blog-database:
     image: mongo
+    # Forwards port 27017
     ports:
       - '27017:27017'
   blog-backend:

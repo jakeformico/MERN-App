@@ -7,8 +7,8 @@
     "dev": "nodemon src/index.js",
     "start": "node src/index.js",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
-    "lint": "eslint src",
-    "prepare": "husky install"
+    "lint": "eslint src"
+
   },
   "dependencies": {
     "@tanstack/react-query": "^5.12.2",
