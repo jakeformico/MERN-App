@@ -14,4 +14,5 @@ const userSchema = new Schema(
   { timestamps: true },
 )
 
+// Create and export model
 export const User = mongoose.model('user', userSchema)
