@@ -6,6 +6,8 @@ import express from 'express'
 import dotenv from 'dotenv'
 dotenv.config()
 
+import { generateSitemap } from './generateSitemap.js'
+
 // Setting up server for server side rendering
 
 // Current path
@@ -26,6 +28,14 @@ async function createProdServer() {
     ),
   )
   app.use('*', async (req, res, next) => {
+    if (req.originalUrl === '/sitemap.xml') {
+      const sitemap = await generateSitemap()
+      return res
+        .status(200)
+        .set({ 'Content-Type': 'application/xml' })
+        .end(sitemap)
+    }
+
     try {
       let template = fs.readFileSync(
         path.resolve(__dirname, 'dist/client/index.html'),
@@ -45,9 +55,7 @@ async function createProdServer() {
 
 // Dev server loads vite middleware for hot reloading, not compression
 async function createDevServer() {
-  //Defining the express app
   const app = express()
-
   // Import and create a vite dev server
   const vite = await (
     await import('vite')
@@ -59,7 +67,16 @@ async function createDevServer() {
   //Defining a route that matches all paths
   // Start by loading index.html
   app.use('*', async (req, res, next) => {
+    if (req.originalUrl === '/sitemap.xml') {
+      const sitemap = await generateSitemap()
+      return res
+        .status(200)
+        .set({ 'Content-Type': 'application/xml' })
+        .end(sitemap)
+    }
+
     try {
+      
       const templateHtml = fs.readFileSync(
         path.resolve(__dirname, 'index.html'),
         'utf-8',
