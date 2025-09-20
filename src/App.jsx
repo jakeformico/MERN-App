@@ -2,6 +2,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import PropTypes from 'prop-types'
 import { AuthContextProvider } from './contexts/AuthContext.jsx'
 
+import './App.css'
+
 const queryClient = new QueryClient()
 
 export function App({ children }) {

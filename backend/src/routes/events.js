@@ -1,44 +1,74 @@
-import { Event } from '../db/models/event.js'
-import { User } from '../db/models/user.js'
+import {
+  listAllEvents,
+  listEventsByLocation,
+  listEventsByTag,
+  getEventById,
+  createEvent,
+} from '../services/events.js'
+import { requireAuth } from '../middleware/jwt.js'
 
-export async function createEvent(userId, { title, notes, tags }) {
-  const event = new Event({ title, location: userId, notes, tags })
-  return await event.save()
+export function eventsRoutes(app) {
+  app.get('/api/v1/events', async (req, res) => {
+    const { sortBy, sortOrder, location, tag } = req.query
+    const options = { sortBy, sortOrder }
+    try {
+      if (location && tag) {
+        return res
+          .status(400)
+          .json({ error: 'query by either location or tag, not both' })
+      } else if (location) {
+        return res.json(await listEventsByLocation(location, options))
+      } else if (tag) {
+        return res.json(await listEventsByTag(tag, options))
+      } else {
+        return res.json(await listAllEvents(options))
+      }
+    } catch (err) {
+      console.error('error listing events', err)
+      return res.status(500).end()
+    }
+  })
+
+  app.get('/api/v1/events/:id', async (req, res) => {
+    const { id } = req.params
+    try {
+      const event = await getEventById(id)
+      if (event === null) return res.status(404).end()
+      return res.json(event)
+    } catch (err) {
+      console.error('error getting event', err)
+      return res.status(500).end()
+    }
+  })
+
+  app.post('/api/v1/events', requireAuth, async (req, res) => {
+    try {
+      const event = await createEvent(req.auth.sub, req.body)
+      return res.json(event)
+    } catch (err) {
+      console.error('error creating event', err)
+      return res.status(500).end()
+    }
+  })
+
+  // app.patch('/api/v1/events/:id', requireAuth, async (req, res) => {
+  //   try {
+  //     const event = await updateEvent(req.auth.sub, req.params.id, req.body)
+  //     return res.json(event)
+  //   } catch (err) {
+  //     console.error('error updating event', err)
+  //     return res.status(500).end()
+  //   }
+  // })
+
+  // app.delete('/api/v1/events/:id', requireAuth, async (req, res) => {
+  //   try {
+  //     const { deletedCount } = await deleteEvent(req.auth.sub, req.params.id)
+  //     if (deletedCount === 0) return res.sendStatus(404)
+  //     return res.status(204).end()
+  //   } catch (err) {
+  //     console.error('error deleting event', err)
+  //     return res.status(500).end()
+  //   }
+  // })
 }
-
-async function listEvents(
-  query = {},
-  { sortBy = 'createdAt', sortOrder = 'descending' } = {},
-) {
-  return await Event.find(query).sort({ [sortBy]: sortOrder })
-}
-
-// export async function listAllEvents(options) {
-//   return await listEvents({}, options)
-// }
-
-// export async function listEventsByLocation(locationUsername, options) {
-//   const user = await User.findOne({ username: locationUsername })
-//   if (!user) return []
-//   return await listEvents({ location: user._id }, options)
-// }
-
-// export async function listEventsByTag(tags, options) {
-//   return await listEvents({ tags }, options)
-// }
-
-// export async function getEventById(eventId) {
-//   return await Event.findById(eventId)
-// }
-
-// export async function updateEvent(userId, eventId, { title, notes, tags }) {
-//   return await Event.findOneAndUpdate(
-//     { _id: eventId, location: userId },
-//     { $set: { title, notes, tags } },
-//     { new: true },
-//   )
-// }
-
-// export async function deleteEvent(userId, eventId) {
-//   return await Event.deleteOne({ _id: eventId, location: userId })
-// }

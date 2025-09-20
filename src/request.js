@@ -1,15 +1,15 @@
 export function createFetchRequest(req) {
-    // Converting Express requests to Fetch requests
+  // Converting Express requests to Fetch requests
 
-    // Origin of Request
-    const origin = `${req.protocol}://${req.get('host')}`
-  
-    const url = new URL(req.originalUrl || req.url, origin)
-  
-    //Handle when the request is closed
-    const controller = new AbortController()
+  // Origin of Request
+  const origin = `${req.protocol}://${req.get('host')}`
+
+  const url = new URL(req.originalUrl || req.url, origin)
+
+  //Handle when the request is closed
+  const controller = new AbortController()
   req.on('close', () => controller.abort())
-  
+
   // Mapping Express request headers to Fetch Headers
   const headers = new Headers()
   for (const [key, values] of Object.entries(req.headers)) {

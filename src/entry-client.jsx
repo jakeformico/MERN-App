@@ -1,5 +1,5 @@
 import React from 'react'
-import ReactDOM from 'react-dom/client'
+import ReactDOM from 'react-dom/client' // For rendering (hydrating) react components
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import { App } from './App.jsx'
 import { routes } from './routes.jsx'

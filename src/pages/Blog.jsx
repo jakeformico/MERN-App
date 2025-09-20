@@ -6,6 +6,8 @@ import { PostFilter } from '../components/PostFilter.jsx'
 import { PostSorting } from '../components/PostSorting.jsx'
 import { Header } from '../components/Header.jsx'
 import { getPosts } from '../api/posts.js'
+import './Blog.css'
+
 
 export function Blog() {
   const [author, setAuthor] = useState('')
@@ -19,14 +21,24 @@ export function Blog() {
   const posts = postsQuery.data ?? []
 
   return (
-    <div style={{ padding: 8 }}>
+    <div className="blog-body">
+    <div className="top-nav-wrapper">
       <Header />
       <br />
       <hr />
+    </div>
+
+    <div className="side-nav-wrapper">
+      
+      
       <br />
       <CreatePost />
       <br />
       <hr />
+    </div>
+      
+    <div className="blog-container">
+      
       Filter by:
       <PostFilter
         field='author'
@@ -43,6 +55,8 @@ export function Blog() {
       />
       <hr />
       <PostList posts={posts} />
+    </div>
+    
     </div>
   )
 }

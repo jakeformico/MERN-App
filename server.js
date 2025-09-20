@@ -11,6 +11,8 @@ dotenv.config()
 // Current path
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
+
+// Production server, which builds files, will use compression
 async function createProdServer() {
   const app = express()
 
@@ -41,8 +43,9 @@ async function createProdServer() {
   return app
 }
 
+// Dev server loads vite middleware for hot reloading, not compression
 async function createDevServer() {
-    //Defining the express app
+  //Defining the express app
   const app = express()
 
   // Import and create a vite dev server
@@ -53,7 +56,7 @@ async function createDevServer() {
     appType: 'custom',
   })
   app.use(vite.middlewares)
-  //Defining a route that matches all paths 
+  //Defining a route that matches all paths
   // Start by loading index.html
   app.use('*', async (req, res, next) => {
     try {

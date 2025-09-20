@@ -4,6 +4,7 @@ import bodyParser from 'body-parser'
 
 import { postsRoutes } from './routes/posts.js'
 import { userRoutes } from './routes/users.js'
+import { eventsRoutes } from './routes/events.js'
 
 //This contains everything needed to setup our express app
 
@@ -13,6 +14,9 @@ app.use(bodyParser.json())
 
 postsRoutes(app)
 userRoutes(app)
+eventsRoutes(app)
+// flightRoutes(app)
+// locationRoutes(app)
 
 app.get('/', (req, res) => {
   res.send('Hello from Express!')
