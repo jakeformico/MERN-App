@@ -2,6 +2,8 @@
 
 _Brief Description_
 
+
+
 ## Requirements
 
 Please install the following, if you do not already have them installed:
@@ -13,29 +15,53 @@ Please install the following, if you do not already have them installed:
 - Docker Desktop v4.25.2
 - MongoDB Shell v2.1.0
 
+
 ## Install
 
-If you cloned the full repository for the book, Husky may not find the `.git` directory when running `npm install`. In that case, just run `git init` in the root of the corresponding chapter folder.
+To install the dependencies, run:
 
 ```bash
-git init
 npm install
 ```
 
 ## Start
 
-To start the app in development mode, run the following command:
+First, make sure that the `mongo` Docker container is running.
+
+To run the backend in dev mode, run the following command:
 
 ```bash
 npm run dev
 ```
 
-To run the backend scripts, run the respective files using node, as follows:
+For production mode, run:
 
 ```bash
-node backend/helloworld.js
-node backend/files.js
-node backend/simpleweb.js
-node backend/webfiles.js
-node backend/mongodbweb.js
+npm start
 ```
+
+To exit the web server, press the `Ctrl+C` key combination.
+
+## Tests
+
+To run the tests, execute the following command:
+
+```bash
+npm test
+```
+
+## Building the Docker image
+
+To build the Docker image for the backend, run the following command:
+
+```bash
+docker build -t blog-backend .
+```
+
+Then, you can start a new container, as follows:
+
+```bash
+docker run -it -e PORT=3001 -e DATABASE_URL=mongodb://host.docker.internal:27017/blog -p 3001:3001 blog-backend
+```
+
+Please note that this requires a MongoDB container to be running on port 27017!
