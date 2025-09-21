@@ -5,7 +5,6 @@ import {
   HydrationBoundary,
 } from '@tanstack/react-query'
 
-
 import { Blog } from './pages/Blog.jsx'
 import { Signup } from './pages/Signup.jsx'
 import { Login } from './pages/Login.jsx'
@@ -13,15 +12,20 @@ import { ViewPost } from './pages/ViewPost.jsx'
 import { getPosts, getPostById } from './api/posts.js'
 import { getUserInfo } from './api/users.js'
 import { Event } from './pages/Event.jsx'
-import { getEvents } from './api/events.js'
-
+// import { getEvents } from './api/events.js'
+import { Home } from './pages/Home.jsx'
 
 export const routes = [
   {
     path: '/',
+    element: <Home />,
+  },
+  {
+    path: '/Blog',
     // element: <Blog />,
-    loader: async () => {
 
+    //Server side rendering
+    loader: async () => {
       // used to prefetch requests, dehydrate, pass through loader, and hydrate again
       const queryClient = new QueryClient()
 
@@ -30,7 +34,6 @@ export const routes = [
       const sortBy = 'createdAt'
       const sortOrder = 'descending'
       const posts = await getPosts({ author, sortBy, sortOrder })
-
 
       await queryClient.prefetchQuery({
         queryKey: ['posts', { author, sortBy, sortOrder }],
@@ -51,6 +54,7 @@ export const routes = [
       const dehydratedState = useLoaderData()
       return (
         <HydrationBoundary state={dehydratedState}>
+          {/* <Home /> */}
           <Blog />
           {/* <Event /> */}
         </HydrationBoundary>
@@ -67,7 +71,7 @@ export const routes = [
   },
   {
     path: '/event',
-    element: <Event />
+    element: <Event />,
   },
   {
     path: '/posts/:postId/:slug?',

@@ -1,11 +1,14 @@
 name: Blog Backend CI
 on:
+  # When new pull/push request on main branch
   push:
     branches:
-      - main
+      # - main
+      - development
   pull_request:
     branches:
-      - main
+      # - main
+      - development
 jobs:
   lint-and-test:
     runs-on: ubuntu-latest

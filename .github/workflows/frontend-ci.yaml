@@ -2,13 +2,15 @@
 name: Blog Frontend CI
 # Listens to events
 on:
-# When new pull/push request on main branch
+  # When new pull/push request on main branch
   push:
     branches:
-      - main
+      # - main
+      - development
   pull_request:
     branches:
-      - main
+      # - main
+      - development
 jobs:
   lint-and-build:
     runs-on: ubuntu-latest
